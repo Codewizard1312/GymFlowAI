@@ -40,3 +40,15 @@ def ready(response: Response, db: Session = Depends(get_db)):
             "payments": gateway_status(),
         },
     }
+
+@router.get("/")
+def root():
+    s = get_settings()
+    return {
+        "service": s.app_name,
+        "version": s.app_version,
+        "status": "ok",
+        "docs_url": "/docs",
+        "health_url": "/health",
+        "ready_url": "/ready",
+    }

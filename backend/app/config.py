@@ -1,5 +1,6 @@
 """Application configuration via environment variables."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -8,7 +9,7 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_DB_PATH = BACKEND_DIR / "gymflow.db"
+DEFAULT_DB_PATH = Path('/tmp/gymflow.db') if os.environ.get('VERCEL') else BACKEND_DIR / 'gymflow.db'
 ML_ARTIFACTS_DIR = BACKEND_DIR / "ml" / "artifacts"
 
 
