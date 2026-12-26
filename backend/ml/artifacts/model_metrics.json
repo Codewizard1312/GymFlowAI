@@ -1,0 +1,102 @@
+{
+  "model_version": "1.0.0",
+  "selected_model": "logistic_regression",
+  "trained_at": "2026-12-26T09:09:22.350906+00:00",
+  "dataset": {
+    "source": "synthetic_behavioral_simulation",
+    "warning": "Trained on synthetic data. Retrain on real historical gym records before commercial SLA reliance.",
+    "n_samples": 2500,
+    "train_samples": 2000,
+    "test_samples": 500,
+    "churn_rate": 0.198,
+    "feature_columns": [
+      "tenure_months",
+      "monthly_fee",
+      "visits_last_30d",
+      "days_since_last_visit",
+      "pt_sessions_used",
+      "complaints_count",
+      "auto_renew"
+    ],
+    "feature_means": {
+      "tenure_months": 13.23,
+      "monthly_fee": 2383.5,
+      "visits_last_30d": 9.512,
+      "days_since_last_visit": 7.167,
+      "pt_sessions_used": 1.827,
+      "complaints_count": 0.333,
+      "auto_renew": 0.607
+    }
+  },
+  "models_compared": {
+    "logistic_regression": {
+      "cv_roc_auc_mean": 0.7827,
+      "cv_roc_auc_std": 0.029,
+      "test_roc_auc": 0.7744,
+      "test_accuracy": 0.712,
+      "test_precision": 0.3743,
+      "test_recall": 0.6768,
+      "test_f1": 0.482,
+      "test_brier_score": 0.1875,
+      "confusion_matrix": [
+        [
+          289,
+          112
+        ],
+        [
+          32,
+          67
+        ]
+      ]
+    },
+    "random_forest": {
+      "cv_roc_auc_mean": 0.7549,
+      "cv_roc_auc_std": 0.0245,
+      "test_roc_auc": 0.7541,
+      "test_accuracy": 0.74,
+      "test_precision": 0.3885,
+      "test_recall": 0.5455,
+      "test_f1": 0.4538,
+      "test_brier_score": 0.1716,
+      "confusion_matrix": [
+        [
+          316,
+          85
+        ],
+        [
+          45,
+          54
+        ]
+      ]
+    },
+    "gradient_boosting": {
+      "cv_roc_auc_mean": 0.7538,
+      "cv_roc_auc_std": 0.0236,
+      "test_roc_auc": 0.7481,
+      "test_accuracy": 0.81,
+      "test_precision": 0.5667,
+      "test_recall": 0.1717,
+      "test_f1": 0.2636,
+      "test_brier_score": 0.1394,
+      "confusion_matrix": [
+        [
+          388,
+          13
+        ],
+        [
+          82,
+          17
+        ]
+      ]
+    }
+  },
+  "selected_feature_importance": {
+    "tenure_months": 0.157,
+    "monthly_fee": 0.1035,
+    "visits_last_30d": 0.1838,
+    "days_since_last_visit": 0.193,
+    "pt_sessions_used": 0.1094,
+    "complaints_count": 0.084,
+    "auto_renew": 0.1693
+  }
+}

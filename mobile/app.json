@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "GymFlow AI",
+    "slug": "gymflow-ai-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "ai.gymflow.companion"
+    },
+    "ios": {
+      "bundleIdentifier": "ai.gymflow.companion"
+    }
+  }
+}
