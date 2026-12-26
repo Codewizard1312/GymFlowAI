@@ -14,7 +14,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [gymName, setGymName] = useState("");
-  const [gymSlug, setGymSlug] = useState("apex-strength-club");
+  const [gymSlug, setGymSlug] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [goal, setGoal] = useState("fat_loss");
@@ -104,7 +104,7 @@ export default function LoginPage() {
               <>
                 <div>
                   <label className="label">Gym Invite Code (Slug)</label>
-                  <input className="input" required value={gymSlug} onChange={(e) => setGymSlug(e.target.value)} placeholder="apex-strength-club" />
+                  <input className="input" required value={gymSlug} onChange={(e) => setGymSlug(e.target.value)} placeholder="e.g. my-fitness-club" />
                 </div>
                 <div><label className="label">Full Name</label><input className="input" required value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
                 <div className="grid grid-cols-2 gap-3">
@@ -128,17 +128,19 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-5 space-y-2 border-t border-slate-800 pt-4">
-            <button type="button" onClick={() => { setMode("login"); setEmail("owner@gymflow.demo"); setPassword("DemoPass123!"); setError(null); }} className="btn-secondary w-full text-xs">
-              Fill Demo Owner (owner@gymflow.demo)
-            </button>
-            <button type="button" onClick={() => { setMode("login"); setEmail("riya@example.com"); setPassword("MemberPass123!"); setError(null); }} className="btn-secondary w-full text-xs">
-              Fill Demo Member (riya@example.com)
-            </button>
-            <p className="text-center text-[11px] text-slate-500">
-              Demo accounts work only when AUTO_SEED_DEMO=true (non-production).
-            </p>
-          </div>
+          {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
+            <div className="mt-5 space-y-2 border-t border-slate-800 pt-4">
+              <button type="button" onClick={() => { setMode("login"); setEmail("owner@gymflow.demo"); setPassword("DemoPass123!"); setError(null); }} className="btn-secondary w-full text-xs">
+                Fill Demo Owner (owner@gymflow.demo)
+              </button>
+              <button type="button" onClick={() => { setMode("login"); setEmail("riya@example.com"); setPassword("MemberPass123!"); setError(null); }} className="btn-secondary w-full text-xs">
+                Fill Demo Member (riya@example.com)
+              </button>
+              <p className="text-center text-[11px] text-slate-500">
+                Demo accounts work only when AUTO_SEED_DEMO=true (non-production).
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>
