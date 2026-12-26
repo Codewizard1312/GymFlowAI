@@ -1,5 +1,10 @@
 # GymFlow AI
 
+- **Live Web App:** https://gymflowai-web.vercel.app
+- **Live API (Demo/Ephemeral SQLite):** https://gymflowai-api.vercel.app
+- **Swagger Docs:** https://gymflowai-api.vercel.app/docs
+- **GitHub:** https://github.com/Codewizard1312/GymFlowAI
+
 Multi-tenant AI Gym Management SaaS platform built with **FastAPI**, **Next.js App Router (TypeScript + Tailwind CSS)**, **scikit-learn**, **Pillow/NumPy**, and **Supabase PostgreSQL RLS**.
 
 ## Quick Start (Local)

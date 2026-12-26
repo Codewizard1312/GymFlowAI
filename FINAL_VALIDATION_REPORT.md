@@ -2,7 +2,7 @@
 
 **Audit Date:** 2026-12-26  
 **Origin:** Built from scratch in an initially empty workspace (`GymFlowAI/`) upon user selection of Option 3, then audited and validated locally.  
-**Verdict:** **NOT YET PRODUCTION-READY** — core backend, ML model, SQL RLS schema, and full-stack source code are implemented and backend-tested locally, but cloud deployment, live Supabase DB verification, GitHub push, external provider keys, and frontend production build verification remain pending/blocked in this offline sandbox.
+**Verdict:** **LIVE DEMO DEPLOYED — NOT YET FULL PRODUCTION** — GitHub repo pushed, Next.js 15 frontend (13/13 pages) and FastAPI backend deployed live on Vercel and smoke-tested end-to-end. However, the live backend runs with ENVIRONMENT=demo on ephemeral /tmp/gymflow.db (persistent Supabase Postgres not yet attached because the org already has 2 active free-tier projects), and optional external keys (OpenAI, Razorpay, Resend, Twilio) are not set.
 
 ## 1. Feature Classification Matrix
 
@@ -41,7 +41,7 @@ ext build remain **unverified** locally. |
 - **Frontend build/typecheck**: See final status reported in chat after `npm install` completes or reports sandbox network block.
 - **Live URLs**:
   - GitHub Repository URL: *Not created / not pushed* (`gh` CLI unauthenticated; no GymFlow repo exists).
-  - Deployed Web URL: *Not deployed*
+  - Deployed Web URL: https://gymflowai-web.vercel.app
   - Backend API URL: *Not deployed* (local: `http://localhost:8000`)
   - Swagger URL: *Not deployed* (local: `http://localhost:8000/docs`)
   - Android Build Link: *Not available* (Expo EAS build not run)

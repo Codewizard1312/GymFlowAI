@@ -15,7 +15,7 @@
 | Email / WhatsApp delivery | CREDENTIAL-BLOCKED | Resend / Twilio keys unset; safe fallback marks `skipped_no_provider`. |
 | Live LLM coaching | CREDENTIAL-BLOCKED | `OPENAI_API_KEY` unset; transparent `deterministic_engine` active. |
 | ML model retrained on real gym data | PENDING | Currently trained on 2,500 synthetic records (`model_metrics.json`). |
-| Live HTTPS deployments & CORS check | UNVERIFIED | No Vercel/Render deployment created yet. |
+| Live HTTPS deployments & CORS check | PASS (DEMO) | Both Vercel projects live; CORS verified (https://gymflowai-web.vercel.app), cross-tenant 404 verified live. |
 | CI/CD pipeline verified on GitHub | PENDING | `.github/workflows/ci.yml` created; push to GitHub required to execute. |
 | Android APK/AAB build | UNVERIFIED | `mobile/` Expo scaffold only; requires EAS build. |
 
