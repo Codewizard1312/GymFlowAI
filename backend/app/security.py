@@ -16,6 +16,7 @@ from app.database import get_db
 from app.models import AuditLog, User
 
 bearer_scheme = HTTPBearer(auto_error=False)
+STAFF_ROLES = ("owner", "admin", "trainer", "staff")
 
 _SCRYPT_N = 2**14
 _SCRYPT_R = 8
@@ -66,6 +67,7 @@ def create_access_token(user: User) -> str:
         "gym_id": user.gym_id,
         "email": user.email,
         "role": user.role,
+        "member_id": user.member_id,
         "iat": int(now.timestamp()),
         "exp": int(expire.timestamp()),
     }

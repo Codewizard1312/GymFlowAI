@@ -9,12 +9,15 @@ import { ApiError } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, register } = useAuth();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const { login, register, registerMember } = useAuth();
+  const [mode, setMode] = useState<"login" | "owner" | "member">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [gymName, setGymName] = useState("");
+  const [gymSlug, setGymSlug] = useState("apex-strength-club");
   const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [goal, setGoal] = useState("fat_loss");
   const [city, setCity] = useState("Bengaluru");
   const [currency, setCurrency] = useState<"INR" | "USD" | "EUR" | "GBP">("INR");
   const [submitting, setSubmitting] = useState(false);
@@ -25,24 +28,20 @@ export default function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
+      let signedUser;
       if (mode === "login") {
-        await login(email, password);
+        signedUser = await login(email, password);
+      } else if (mode === "owner") {
+        signedUser = await register({ gym_name: gymName, city, currency, full_name: fullName, email, password });
       } else {
-        await register({ gym_name: gymName, city, currency, full_name: fullName, email, password });
+        signedUser = await registerMember({ gym_slug: gymSlug, full_name: fullName, email, phone, goal, password });
       }
-      router.push("/dashboard");
+      router.push(signedUser.role === "member" ? "/portal" : "/dashboard");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Authentication failed. Check API connectivity.");
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const fillDemo = () => {
-    setMode("login");
-    setEmail("owner@gymflow.demo");
-    setPassword("DemoPass123!");
-    setError(null);
   };
 
   return (
@@ -59,24 +58,22 @@ export default function LoginPage() {
             </div>
             <div>
               <h1 className="text-lg font-bold">GymFlow AI</h1>
-              <p className="text-xs text-slate-400">Multi-tenant gym workspace</p>
+              <p className="text-xs text-slate-400">Owner Console &amp; Member Portal</p>
             </div>
           </div>
 
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-950 p-1">
-            <button
-              type="button"
-              onClick={() => { setMode("login"); setError(null); }}
-              className={`rounded-lg py-2 text-sm font-medium transition ${mode === "login" ? "bg-slate-800 text-white" : "text-slate-400"}`}
-            >
+          <div className="mb-6 grid grid-cols-3 rounded-xl bg-slate-950 p-1 text-xs">
+            <button type="button" onClick={() => { setMode("login"); setError(null); }}
+              className={`rounded-lg py-2 font-medium transition ${mode === "login" ? "bg-slate-800 text-white" : "text-slate-400"}`}>
               Sign In
             </button>
-            <button
-              type="button"
-              onClick={() => { setMode("register"); setError(null); }}
-              className={`rounded-lg py-2 text-sm font-medium transition ${mode === "register" ? "bg-slate-800 text-white" : "text-slate-400"}`}
-            >
-              Register Gym
+            <button type="button" onClick={() => { setMode("owner"); setError(null); }}
+              className={`rounded-lg py-2 font-medium transition ${mode === "owner" ? "bg-slate-800 text-white" : "text-slate-400"}`}>
+              New Gym
+            </button>
+            <button type="button" onClick={() => { setMode("member"); setError(null); }}
+              className={`rounded-lg py-2 font-medium transition ${mode === "member" ? "bg-slate-800 text-white" : "text-slate-400"}`}>
+              Join Member
             </button>
           </div>
 
@@ -87,55 +84,59 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === "register" && (
+            {mode === "owner" && (
               <>
-                <div>
-                  <label className="label">Gym Name</label>
-                  <input className="input" required value={gymName} onChange={(e) => setGymName(e.target.value)} placeholder="IronPeak Fitness" />
-                </div>
+                <div><label className="label">Gym Name</label><input className="input" required value={gymName} onChange={(e) => setGymName(e.target.value)} placeholder="IronPeak Fitness" /></div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="label">City</label>
-                    <input className="input" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Bengaluru" />
-                  </div>
+                  <div><label className="label">City</label><input className="input" value={city} onChange={(e) => setCity(e.target.value)} /></div>
                   <div>
                     <label className="label">Currency</label>
                     <select className="input" value={currency} onChange={(e) => setCurrency(e.target.value as "INR" | "USD" | "EUR" | "GBP")}>
-                      <option value="INR">INR</option>
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
-                      <option value="GBP">GBP</option>
+                      <option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
                     </select>
                   </div>
                 </div>
+                <div><label className="label">Owner Full Name</label><input className="input" required value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
+              </>
+            )}
+
+            {mode === "member" && (
+              <>
                 <div>
-                  <label className="label">Owner Full Name</label>
-                  <input className="input" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ayush Sharma" />
+                  <label className="label">Gym Invite Code (Slug)</label>
+                  <input className="input" required value={gymSlug} onChange={(e) => setGymSlug(e.target.value)} placeholder="apex-strength-club" />
+                </div>
+                <div><label className="label">Full Name</label><input className="input" required value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><label className="label">Phone</label><input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+                  <div>
+                    <label className="label">Goal</label>
+                    <select className="input" value={goal} onChange={(e) => setGoal(e.target.value)}>
+                      <option value="fat_loss">Fat Loss</option><option value="muscle_gain">Muscle Gain</option><option value="strength">Strength</option><option value="endurance">Endurance</option><option value="general_fitness">General</option>
+                    </select>
+                  </div>
                 </div>
               </>
             )}
 
-            <div>
-              <label className="label">Email</label>
-              <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="owner@gym.com" />
-            </div>
-            <div>
-              <label className="label">Password</label>
-              <input className="input" type="password" required minLength={mode === "register" ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-            </div>
+            <div><label className="label">Email</label><input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@gym.com" /></div>
+            <div><label className="label">Password</label><input className="input" type="password" required minLength={mode === "login" ? 1 : 8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" /></div>
 
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === "login" ? "Sign in to Workspace" : "Create Gym Workspace"}
+              {mode === "login" ? "Sign in" : mode === "owner" ? "Create Gym Workspace" : "Join Member Portal"}
             </button>
           </form>
 
-          <div className="mt-5 border-t border-slate-800 pt-4">
-            <button type="button" onClick={fillDemo} className="btn-secondary w-full text-xs">
-              Fill Local Demo Account (owner@gymflow.demo)
+          <div className="mt-5 space-y-2 border-t border-slate-800 pt-4">
+            <button type="button" onClick={() => { setMode("login"); setEmail("owner@gymflow.demo"); setPassword("DemoPass123!"); setError(null); }} className="btn-secondary w-full text-xs">
+              Fill Demo Owner (owner@gymflow.demo)
             </button>
-            <p className="mt-2 text-center text-[11px] text-slate-500">
-              Demo credentials work only when the backend runs with AUTO_SEED_DEMO=true (non-production).
+            <button type="button" onClick={() => { setMode("login"); setEmail("riya@example.com"); setPassword("MemberPass123!"); setError(null); }} className="btn-secondary w-full text-xs">
+              Fill Demo Member (riya@example.com)
+            </button>
+            <p className="text-center text-[11px] text-slate-500">
+              Demo accounts work only when AUTO_SEED_DEMO=true (non-production).
             </p>
           </div>
         </div>

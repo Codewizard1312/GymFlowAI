@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import AttendanceLog, Member, MembershipPlan, User
 from app.schemas import CheckInRequest, MemberCreate, MemberOut, MemberUpdate
-from app.security import get_current_user, record_audit, require_roles
+from app.security import STAFF_ROLES, record_audit, require_roles
 from app.services.ml_churn import predict_churn
 
 router = APIRouter(prefix="/api/v1/members", tags=["Members"])
@@ -44,7 +44,7 @@ def list_members(
     search: str | None = Query(default=None),
     status_filter: str | None = Query(default=None, alias="status"),
     risk_tier: str | None = Query(default=None),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     q = db.query(Member).filter(Member.gym_id == user.gym_id)
@@ -64,7 +64,7 @@ def list_members(
 
 
 @router.get("/{member_id}", response_model=MemberOut)
-def get_member(member_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_member(member_id: str, user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     m = db.query(Member).filter(Member.id == member_id, Member.gym_id == user.gym_id).first()
     if m is None:
         raise HTTPException(status_code=404, detail="Member not found.")
@@ -181,7 +181,7 @@ def delete_member(
 def check_in_member(
     member_id: str,
     payload: CheckInRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     m = db.query(Member).filter(Member.id == member_id, Member.gym_id == user.gym_id).first()

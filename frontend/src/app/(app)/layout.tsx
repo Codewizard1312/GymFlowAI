@@ -36,10 +36,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!loading && !user) {
       router.replace("/login");
+    } else if (!loading && user?.role === "member") {
+      router.replace("/portal");
     }
   }, [loading, user, router]);
 
-  if (loading || !user) {
+  if (loading || !user || user.role === "member") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950">
         <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />

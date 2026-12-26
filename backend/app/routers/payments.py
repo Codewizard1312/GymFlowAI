@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.models import Gym, Member, MembershipPlan, Payment, User
 from app.schemas import PaymentOrderCreate, PaymentOut, PaymentVerifyRequest
-from app.security import get_current_user, record_audit, require_roles
+from app.security import STAFF_ROLES, record_audit, require_roles
 from app.services.automations import create_notification_idempotent
 from app.services.payments import (
     extend_expiry,
@@ -44,12 +44,12 @@ def _to_out(p: Payment, member_map: dict[str, str]) -> PaymentOut:
 
 
 @router.get("/gateway-status")
-def get_gateway_status(user: User = Depends(get_current_user)):
+def get_gateway_status(user: User = Depends(require_roles(*STAFF_ROLES))):
     return gateway_status()
 
 
 @router.get("", response_model=list[PaymentOut])
-def list_payments(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_payments(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     rows = (
         db.query(Payment)
         .filter(Payment.gym_id == user.gym_id)

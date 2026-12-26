@@ -5,19 +5,19 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import AuditLog, User
-from app.security import get_current_user
+from app.security import STAFF_ROLES, require_roles
 from app.services.analytics import compute_dashboard_summary
 
 router = APIRouter(prefix="/api/v1/analytics", tags=["Analytics"])
 
 
 @router.get("/dashboard")
-def dashboard_summary(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def dashboard_summary(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     return compute_dashboard_summary(db, user.gym_id)
 
 
 @router.get("/audit-logs")
-def list_audit_logs(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_audit_logs(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     rows = (
         db.query(AuditLog)
         .filter(AuditLog.gym_id == user.gym_id)

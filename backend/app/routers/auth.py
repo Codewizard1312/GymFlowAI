@@ -2,19 +2,21 @@
 
 import re
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Gym, MembershipPlan, User
+from app.models import Gym, Member, MembershipPlan, User
 from app.schemas import (
     AuthResponse,
     GymOut,
     GymUpdateRequest,
     LoginRequest,
     RegisterGymRequest,
+    RegisterMemberRequest,
     UserOut,
 )
 from app.security import (
@@ -124,3 +126,56 @@ def update_gym(
     db.commit()
     db.refresh(gym)
     return GymOut.model_validate(gym)
+
+@router.get("/gyms/{gym_slug}", response_model=GymOut)
+def get_public_gym_by_slug(gym_slug: str, db: Session = Depends(get_db)):
+    gym = db.query(Gym).filter(Gym.slug == gym_slug.strip().lower()).first()
+    if gym is None:
+        raise HTTPException(status_code=404, detail="Gym not found. Verify the gym invite code/slug.")
+    return GymOut.model_validate(gym)
+
+
+@router.post("/register-member", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
+def register_member(payload: RegisterMemberRequest, db: Session = Depends(get_db)):
+    gym = db.query(Gym).filter(Gym.slug == payload.gym_slug.strip().lower()).first()
+    if gym is None:
+        raise HTTPException(status_code=404, detail="Gym not found. Verify the gym invite code/slug.")
+
+    email = payload.email.lower()
+    if db.query(User).filter(User.email == email).first():
+        raise HTTPException(status_code=409, detail="An account with this email already exists.")
+
+    now = datetime.now(timezone.utc)
+    member = db.query(Member).filter(Member.gym_id == gym.id, Member.email == email).first()
+    if member is None:
+        member = Member(
+            gym_id=gym.id,
+            full_name=payload.full_name.strip(),
+            email=email,
+            phone=payload.phone.strip(),
+            goal=payload.goal,
+            status="active",
+            joined_at=now,
+            membership_expires_at=now + timedelta(days=30),
+            monthly_fee=0.0,
+            total_visits=0,
+        )
+        db.add(member)
+        db.flush()
+
+    user = User(
+        gym_id=gym.id,
+        member_id=member.id,
+        email=email,
+        full_name=payload.full_name.strip(),
+        password_hash=hash_password(payload.password),
+        role="member",
+        is_active=True,
+    )
+    db.add(user)
+    db.flush()
+    record_audit(db, user, "member_user.registered", "member", member.id, {"email": email})
+    db.commit()
+    db.refresh(user)
+    token = create_access_token(user)
+    return AuthResponse(access_token=token, user=UserOut.model_validate(user), gym=GymOut.model_validate(gym))

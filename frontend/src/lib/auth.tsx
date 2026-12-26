@@ -9,7 +9,7 @@ interface AuthContextValue {
   gym: Gym | null;
   integrations: IntegrationFlags | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   register: (payload: {
     gym_name: string;
     city: string;
@@ -17,7 +17,15 @@ interface AuthContextValue {
     full_name: string;
     email: string;
     password: string;
-  }) => Promise<void>;
+  }) => Promise<User>;
+  registerMember: (payload: {
+    gym_slug: string;
+    full_name: string;
+    email: string;
+    phone: string;
+    goal: string;
+    password: string;
+  }) => Promise<User>;
   logout: () => void;
   refreshSession: () => Promise<void>;
 }
@@ -70,6 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(res.user);
       setGym(res.gym);
       await refreshSession();
+      return res.user;
     },
     [refreshSession]
   );
@@ -91,6 +100,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(res.user);
       setGym(res.gym);
       await refreshSession();
+      return res.user;
+    },
+    [refreshSession]
+  );
+
+  const registerMember = useCallback(
+    async (payload: {
+      gym_slug: string;
+      full_name: string;
+      email: string;
+      phone: string;
+      goal: string;
+      password: string;
+    }) => {
+      const res = await apiRequest<AuthResponse>("/api/v1/auth/register-member", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      setStoredToken(res.access_token);
+      setUser(res.user);
+      setGym(res.gym);
+      await refreshSession();
+      return res.user;
     },
     [refreshSession]
   );
@@ -103,7 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, gym, integrations, loading, login, register, logout, refreshSession }}>
+    <AuthContext.Provider value={{ user, gym, integrations, loading, login, register, registerMember, logout, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );

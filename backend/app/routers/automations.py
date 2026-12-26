@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import AutomationJobRun, Notification, User
 from app.schemas import AutomationRunOut, NotificationOut
-from app.security import get_current_user, require_roles
+from app.security import STAFF_ROLES, require_roles
 from app.services.automations import run_churn_risk_scan, run_renewal_reminders
 
 router = APIRouter(prefix="/api/v1/automations", tags=["Automations & Notifications"])
@@ -34,7 +34,7 @@ def trigger_churn_scan(
 
 
 @router.get("/runs", response_model=list[AutomationRunOut])
-def list_runs(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_runs(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     rows = (
         db.query(AutomationJobRun)
         .filter(AutomationJobRun.gym_id == user.gym_id)
@@ -46,7 +46,7 @@ def list_runs(user: User = Depends(get_current_user), db: Session = Depends(get_
 
 
 @router.get("/notifications", response_model=list[NotificationOut])
-def list_notifications(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_notifications(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     rows = (
         db.query(Notification)
         .filter(Notification.gym_id == user.gym_id)
@@ -60,7 +60,7 @@ def list_notifications(user: User = Depends(get_current_user), db: Session = Dep
 @router.patch("/notifications/{notification_id}/read", response_model=NotificationOut)
 def mark_notification_read(
     notification_id: str,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     n = (
@@ -77,7 +77,7 @@ def mark_notification_read(
 
 
 @router.post("/notifications/read-all")
-def mark_all_read(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def mark_all_read(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     updated = (
         db.query(Notification)
         .filter(Notification.gym_id == user.gym_id, Notification.is_read.is_(False))

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import ClassBooking, ClassSession, Member, User
 from app.schemas import BookClassRequest, ClassCreate, ClassOut
-from app.security import get_current_user, record_audit, require_roles
+from app.security import STAFF_ROLES, record_audit, require_roles
 from app.services.automations import create_notification_idempotent
 
 router = APIRouter(prefix="/api/v1/classes", tags=["Classes"])
@@ -44,7 +44,7 @@ def _serialize(session: ClassSession, bookings: list[ClassBooking], member_names
 
 
 @router.get("", response_model=list[ClassOut])
-def list_classes(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_classes(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     sessions = (
         db.query(ClassSession)
         .filter(ClassSession.gym_id == user.gym_id)
@@ -89,7 +89,7 @@ def create_class(
 def book_class(
     class_id: str,
     payload: BookClassRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     session = (
@@ -138,7 +138,7 @@ def book_class(
 def cancel_booking(
     class_id: str,
     booking_id: str,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     booking = (

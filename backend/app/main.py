@@ -19,6 +19,7 @@ from app.routers import (
     members,
     payments,
     plans,
+    portal,
 )
 from app.seed import seed_demo_data
 
@@ -74,6 +75,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(plans.router)
+    app.include_router(portal.router)
     app.include_router(members.router)
     app.include_router(classes.router)
     app.include_router(payments.router)

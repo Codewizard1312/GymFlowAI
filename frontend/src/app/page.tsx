@@ -69,10 +69,10 @@ export default function LandingPage() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/dashboard" className="btn-primary w-full sm:w-auto px-6 py-3">
-              Open Dashboard
+              Owner Console
             </Link>
             <Link href="/login" className="btn-secondary w-full sm:w-auto px-6 py-3">
-              Sign In / Demo Mode
+              Member Portal & Sign In
             </Link>
           </div>
         </div>

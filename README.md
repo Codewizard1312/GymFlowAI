@@ -16,7 +16,7 @@ python ml/train_churn_model.py
 uvicorn app.main:app --reload --port 8000
 ```
 - Swagger Docs: http://localhost:8000/docs
-- Local Demo Account (`AUTO_SEED_DEMO=true` in dev only): `owner@gymflow.demo` / `DemoPass123!`
+- Local/Vercel Demo Accounts (`AUTO_SEED_DEMO=true`, non-production): Owner `owner@gymflow.demo` / `DemoPass123!` | Member/Attendee `riya@example.com` / `MemberPass123!` (gym slug: `apex-strength-club`)
 
 ### 2. Frontend Web
 ```bash

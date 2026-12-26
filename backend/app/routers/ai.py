@@ -11,7 +11,7 @@ from app.schemas import (
     RetentionMessageRequest,
     WorkoutGenerateRequest,
 )
-from app.security import get_current_user, record_audit
+from app.security import STAFF_ROLES, get_current_user, record_audit, require_roles
 from app.services.ai_coach import (
     calculate_nutrition_macros,
     generate_retention_message,
@@ -57,7 +57,7 @@ def create_workout_plan(
 
 
 @router.get("/workout-plans")
-def list_workout_plans(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_workout_plans(user: User = Depends(require_roles(*STAFF_ROLES)), db: Session = Depends(get_db)):
     rows = (
         db.query(WorkoutPlan)
         .filter(WorkoutPlan.gym_id == user.gym_id)
@@ -88,7 +88,7 @@ def nutrition_plan(payload: NutritionRequest, _user: User = Depends(get_current_
 @router.post("/retention-message")
 def retention_message(
     payload: RetentionMessageRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     from datetime import datetime, timezone
@@ -114,7 +114,7 @@ def retention_message(
 @router.post("/churn-predict")
 def churn_predict(
     payload: ChurnPredictRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
 ):
     try:
@@ -141,5 +141,5 @@ def churn_predict(
 
 
 @router.get("/model-metrics")
-def model_metrics(_user: User = Depends(get_current_user)):
+def model_metrics(_user: User = Depends(require_roles(*STAFF_ROLES))):
     return load_model_metrics()

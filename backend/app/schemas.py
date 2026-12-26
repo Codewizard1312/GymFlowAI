@@ -41,10 +41,20 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
     gym_id: str
+    member_id: str | None = None
     email: EmailStr
     full_name: str
     role: str
     is_active: bool
+
+
+class RegisterMemberRequest(BaseModel):
+    gym_slug: str = Field(min_length=2, max_length=140)
+    full_name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    phone: str = Field(default="", max_length=32)
+    goal: Literal["fat_loss", "muscle_gain", "strength", "endurance", "general_fitness"] = "general_fitness"
+    password: str = Field(min_length=8, max_length=128)
 
 
 class AuthResponse(BaseModel):

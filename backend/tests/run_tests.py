@@ -71,6 +71,7 @@ def main():
         test_auth_tenant,
         test_automations_ai_analytics,
         test_core_crud,
+        test_member_portal,
         test_payments,
     )
 
@@ -83,6 +84,7 @@ def main():
         ("test_razorpay_hmac_signature_and_webhook_verification", test_payments.test_razorpay_hmac_signature_and_webhook_verification, True),
         ("test_automations_prevent_duplicate_notifications", test_automations_ai_analytics.test_automations_prevent_duplicate_notifications, False),
         ("test_ml_ai_cv_and_analytics", test_automations_ai_analytics.test_ml_ai_cv_and_analytics, False),
+        ("test_member_portal_self_service_and_rbac_isolation", test_member_portal.test_member_portal_self_service_and_rbac_isolation, False),
     ]
 
     passed = 0

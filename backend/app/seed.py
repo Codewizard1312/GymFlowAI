@@ -102,6 +102,18 @@ def seed_demo_data(db: Session) -> bool:
         created_members.append(m)
     db.flush()
 
+    # Demo attendee login linked to Riya Sharma (Apex Strength Club)
+    db.add(
+        User(
+            gym_id=gym_a.id,
+            member_id=created_members[0].id,
+            email="riya@example.com",
+            full_name="Riya Sharma",
+            password_hash=hash_password("MemberPass123!"),
+            role="member",
+        )
+    )
+
     # Attendance over last 7 days
     for day_offset, count in [(6, 2), (5, 3), (4, 1), (3, 4), (2, 2), (1, 3), (0, 2)]:
         for i in range(count):

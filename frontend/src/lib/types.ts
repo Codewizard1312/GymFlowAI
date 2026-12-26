@@ -10,6 +10,7 @@ export interface Gym {
 export interface User {
   id: string;
   gym_id: string;
+  member_id?: string | null;
   email: string;
   full_name: string;
   role: string;
@@ -206,4 +207,57 @@ export interface CvImageResponse {
   form_score: number;
   cues: string[];
   note: string;
+}
+export interface PortalMeResponse {
+  gym: { id: string; name: string; slug: string; city: string; currency: string } | null;
+  member: {
+    id: string;
+    full_name: string;
+    email: string;
+    phone: string;
+    goal: string;
+    status: string;
+    plan_name: string;
+    membership_expires_at: string | null;
+    days_remaining: number | null;
+    total_visits: number;
+    last_visit_at: string | null;
+  };
+  recent_checkins: { id: string; checked_in_at: string; source: string }[];
+}
+
+export interface PortalClassItem {
+  id: string;
+  title: string;
+  category: string;
+  instructor_name: string;
+  room: string;
+  starts_at: string;
+  duration_minutes: number;
+  capacity: number;
+  confirmed_count: number;
+  waitlisted_count: number;
+  my_booking_id: string | null;
+  my_status: "confirmed" | "waitlisted" | null;
+}
+
+export interface PortalPaymentItem {
+  id: string;
+  amount: number;
+  currency: string;
+  provider: string;
+  status: string;
+  signature_verified: boolean;
+  provider_payment_id: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface PortalNotificationItem {
+  id: string;
+  category: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
 }
