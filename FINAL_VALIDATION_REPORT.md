@@ -40,8 +40,8 @@ ext build remain **unverified** locally. |
 - **Seed & analytics smoke test**: Passed — Apex Strength Club seeded (8 members, 2 high-risk flagged, MRR `16161.33`, 7d check-ins `17`, class occupancy `36.4%`, 6 unread alerts).
 - **Frontend build/typecheck**: See final status reported in chat after `npm install` completes or reports sandbox network block.
 - **Live URLs**:
-  - GitHub Repository URL: *Not created / not pushed* (`gh` CLI unauthenticated; no GymFlow repo exists).
+  - GitHub Repository URL: https://github.com/Codewizard1312/GymFlowAI (`main`, auto-deploys to Vercel)
   - Deployed Web URL: https://gymflowai-web.vercel.app
-  - Backend API URL: *Not deployed* (local: `http://localhost:8000`)
-  - Swagger URL: *Not deployed* (local: `http://localhost:8000/docs`)
+  - Backend API URL: https://gymflowai-api.vercel.app (demo / ephemeral `/tmp/gymflow.db` mode)
+  - Swagger URL: https://gymflowai-api.vercel.app/docs
   - Android Build Link: *Not available* (Expo EAS build not run)
